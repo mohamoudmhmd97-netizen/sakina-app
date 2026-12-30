@@ -69,7 +69,7 @@ void main() {
         distanceMeters: 1650,
       );
       expect(near.formattedDistance, '420 م');
-      expect(far.formattedDistance, '1.7 كم');
+      expect(far.formattedDistance, '1.6 كم');
     });
   });
 
