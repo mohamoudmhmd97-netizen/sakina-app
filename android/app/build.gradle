@@ -65,5 +65,4 @@ flutter {
 // الكود الذكي لتجاوز التحذيرات وإجبار تجميع إصدار 17 بنجاح
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << "-Xlint:-options"
-    options.release.set(17)
 }
