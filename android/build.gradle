@@ -1,5 +1,5 @@
 buildscript {
-    ext.kotlin_version = '1.9.0' // تم إجبار المشروع على استخدام إصدار كوتلن المتوافق مع الفايربيز
+    ext.kotlin_version = '1.9.24' // تم إجبار المشروع على استخدام إصدار كوتلن المتوافق مع الفايربيز
     repositories {
         google()
         mavenCentral()
