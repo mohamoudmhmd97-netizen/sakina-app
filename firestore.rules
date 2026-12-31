@@ -31,7 +31,7 @@ service cloud.firestore {
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
 
-    // المحادثات المباشرة والرسائل (تصل وتُقرأ فقط للطرفين)
+    // المحادثات المباشرة والرسائل (تمت إضافة update للتفاعل والتعديل والمسح والنجمة)
     match /direct_chats/{chatId} {
       allow read: if signedIn()
         && request.auth.uid in resource.data.participants;
@@ -41,17 +41,22 @@ service cloud.firestore {
         && request.auth.uid in resource.data.participants;
 
       match /messages/{msgId} {
-        allow read, create: if signedIn()
+        allow read, create, update: if signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants;
       }
     }
 
-    // المجموعات والرسائل وحالة الكتابة
+    // المجموعات والرسائل وحالة الكتابة (مع السماح بالانضمام بالكود لغير الأعضاء)
     match /groups/{groupId} {
       allow read: if signedIn();
       allow create: if signedIn();
-      allow update: if signedIn()
-        && request.auth.uid in resource.data.members;
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.members
+        || (
+          request.auth.uid in request.resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        )
+      );
       allow delete: if signedIn()
         && request.auth.uid in resource.data.admins;
 
@@ -64,6 +69,22 @@ service cloud.firestore {
         allow read: if signedIn();
         allow write: if signedIn() && request.auth.uid == uid;
       }
+    }
+
+    // البلاغات لحماية المجتمع
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // المساجد المضافة من المستخدمين (مشتركة بين الجميع)
+    match /mosques/{mosqueId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if signedIn()
+        && resource.data.createdBy == request.auth.uid;
     }
   }
 }

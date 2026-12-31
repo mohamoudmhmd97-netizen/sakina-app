@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 // lib/features/community/presentation/widgets/message_bubble.dart
 //
 // ✅ تعديل الرسالة (نص، خلال 15 دقيقة)
@@ -257,7 +258,7 @@ class MsgBubble extends StatelessWidget {
   // ── الفيديو (معاينة) ──────────────────────────────────────────────────
   Widget _videoThumb(BuildContext ctx, String url) {
     return GestureDetector(
-      onTap: () => snackOk(ctx, 'سيُفتح الفيديو قريباً'),
+      onTap: () async { final u = Uri.tryParse(url); if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication); },
       child: Stack(alignment: Alignment.center, children: [
         Container(
             width: 220, height: 140,
