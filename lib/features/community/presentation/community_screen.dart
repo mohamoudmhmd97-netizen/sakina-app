@@ -12,7 +12,7 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:sakina_app/features/community/community_constants.dart';
 import 'package:sakina_app/features/community/presentation/direct_chat_screen.dart';
-import 'package:sakina_app/features/community/presentation/find_friends_screen.dart';        // ✅ مضاف
+import 'package:sakina_app/features/community/presentation/free_find_friends_screen.dart';        // ✅ مضاف
 import 'package:sakina_app/features/community/presentation/group_chat_screen.dart';
 import 'package:sakina_app/features/community/presentation/members_screen.dart';
 import 'package:sakina_app/features/account/presentation/login_screen.dart';
@@ -76,7 +76,7 @@ class _CSState extends State<CommunityScreen>
                 ? () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const FindFriendsScreen()),
+                          builder: (_) => const FreeFindFriendsScreen()),
                     )
                 : null,
           ),
