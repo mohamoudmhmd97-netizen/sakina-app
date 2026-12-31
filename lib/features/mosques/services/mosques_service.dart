@@ -1,4 +1,3 @@
-// lib/features/mosques/services/mosques_service.dart
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:sakina_app/core/location/location_service.dart';
@@ -11,27 +10,116 @@ class MosquesService {
   static final MosquesService instance = MosquesService._();
 
   static const _cacheKey = 'cached_nearby_mosques_v1';
+  static const _userMosquesKey = 'user_added_mosques_v1';
+  static const _endpoints = <String>[
+    'https://overpass-api.de/api/interpreter',
+    'https://lz4.overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+  ];
+
+  Future<List<Mosque>> loadUserMosques({
+    required double refLat,
+    required double refLng,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_userMosquesKey);
+    if (raw == null || raw.isEmpty) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list.map((e) {
+      final m = e as Map<String, dynamic>;
+      final lat = (m['latitude'] as num).toDouble();
+      final lng = (m['longitude'] as num).toDouble();
+      final d = LocationService.instance.distanceMeters(
+        startLat: refLat,
+        startLng: refLng,
+        endLat: lat,
+        endLng: lng,
+      );
+      return Mosque(
+        name: m['name'] as String? ?? 'مسجد',
+        latitude: lat,
+        longitude: lng,
+        distanceMeters: d,
+        address: m['address'] as String?,
+      );
+    }).toList();
+  }
+
+  Future<void> addUserMosque({
+    required String name,
+    String? address,
+  }) async {
+    final loc = await LocationService.instance.getCurrentOrCachedLocation();
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_userMosquesKey);
+    final list = raw == null || raw.isEmpty
+        ? <dynamic>[]
+        : (jsonDecode(raw) as List<dynamic>);
+
+    list.add({
+      'name': name.trim(),
+      'latitude': loc.latitude,
+      'longitude': loc.longitude,
+      'distanceMeters': 0.0,
+      'address': (address == null || address.trim().isEmpty)
+          ? 'مُضاف بواسطتك'
+          : 'مُضاف بواسطتك • ${address.trim()}',
+    });
+
+    await prefs.setString(_userMosquesKey, jsonEncode(list));
+  }
 
   Future<MosquesResult> fetchNearbyMosques({int radiusMeters = 3000}) async {
     final loc = await LocationService.instance.getCurrentOrCachedLocation();
+    final userMosques = await loadUserMosques(
+      refLat: loc.latitude,
+      refLng: loc.longitude,
+    );
+
     final query = '''
-[out:json][timeout:12];
+[out:json][timeout:20];
 (
   node["amenity"="place_of_worship"]["religion"="muslim"](around:$radiusMeters,${loc.latitude},${loc.longitude});
   way["amenity"="place_of_worship"]["religion"="muslim"](around:$radiusMeters,${loc.latitude},${loc.longitude});
 );
-out center 30;
+out center 50;
 ''';
+
+    http.Response? okResponse;
+    Object? lastError;
+
+    for (final endpoint in _endpoints) {
+      try {
+        final response = await http
+            .post(
+              Uri.parse(endpoint),
+              headers: const {
+                'User-Agent': 'SakinaApp/1.0 (Android; Flutter)',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8',
+                'Accept': 'application/json',
+              },
+              body: {'data': query},
+            )
+            .timeout(const Duration(seconds: 20));
+        if (response.statusCode == 200) {
+          okResponse = response;
+          break;
+        }
+        lastError = Exception('HTTP ${response.statusCode}');
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
     try {
-      final uri = Uri.https('overpass-api.de', '/api/interpreter', {'data': query});
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('تعذر الاتصال بخدمة الخرائط.');
+      if (okResponse == null) {
+        throw lastError ?? Exception('تعذر الاتصال بخدمة الخرائط.');
       }
 
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final bodyText = utf8.decode(okResponse.bodyBytes);
+      final decoded = jsonDecode(bodyText) as Map<String, dynamic>;
       final elements = (decoded['elements'] as List<dynamic>? ?? []);
-      final mosques = <Mosque>[];
+      final mosques = <Mosque>[...userMosques];
 
       for (final raw in elements) {
         final map = raw as Map<String, dynamic>;
@@ -70,9 +158,11 @@ out center 30;
       );
     } catch (_) {
       final cached = await _loadCache();
-      if (cached.isNotEmpty) {
+      final merged = <Mosque>[...userMosques, ...cached];
+      if (merged.isNotEmpty) {
+        merged.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
         return MosquesResult(
-          mosques: cached,
+          mosques: merged,
           radiusMeters: radiusMeters,
           isFallbackLocation: loc.isFallback,
           fromCache: true,

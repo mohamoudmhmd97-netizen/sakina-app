@@ -937,6 +937,7 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
     return Scaffold(
       backgroundColor: _c.bg,
       appBar: AppBar(
+        toolbarHeight: 68,
         backgroundColor: _c.card,
         elevation: 0,
         centerTitle: true,

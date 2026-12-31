@@ -283,7 +283,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E1412) : const Color(0xFFF5F7FA),
       body: SafeArea(
         child: Column(
           children: [
@@ -304,9 +304,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE))),
+      decoration: BoxDecoration(
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF18221E) : Colors.white,
+        border: Border(bottom: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF26352F) : const Color(0xFFEEEEEE))),
       ),
       child: Row(
         children: [
@@ -410,7 +410,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       onRefresh: _fetchPrayerTimes,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
         child: Column(
           children: [
             // بطاقة المدينة + الوقت القادم
@@ -462,9 +462,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF18221E) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF26352F) : const Color(0xFFEEEEEE)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -588,9 +588,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF18221E) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF26352F) : const Color(0xFFEEEEEE)),
       ),
       child: Column(
         children: _prayerTimes.entries.map((e) {
@@ -650,9 +650,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF18221E) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF26352F) : const Color(0xFFEEEEEE)),
       ),
       child: Column(
         children: [

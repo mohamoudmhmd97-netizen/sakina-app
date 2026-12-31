@@ -1,4 +1,3 @@
-// lib/features/mosques/presentation/mosques_screen.dart
 import 'package:flutter/material.dart';
 import 'package:sakina_app/app/theme/app_colors.dart';
 import 'package:sakina_app/features/mosques/data/mosque_model.dart';
@@ -33,6 +32,101 @@ class _MosquesScreenState extends State<MosquesScreen> {
     });
   }
 
+  Future<void> _showAddMosqueSheet() async {
+    final nameCtrl = TextEditingController();
+    final addrCtrl = TextEditingController();
+    bool saving = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'إضافة مسجد تعرفه',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.right,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'سيُحفظ المسجد بموقعك الحالي (GPS) لتجده بسهولة وتشاركه لاحقاً.',
+                style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                textAlign: TextAlign.right,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: nameCtrl,
+                textAlign: TextAlign.right,
+                decoration: InputDecoration(
+                  labelText: 'اسم المسجد',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: addrCtrl,
+                textAlign: TextAlign.right,
+                decoration: InputDecoration(
+                  labelText: 'الشارع أو علامة مميزة (اختياري)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: saving
+                    ? null
+                    : () async {
+                        if (nameCtrl.text.trim().isEmpty) return;
+                        setLocal(() => saving = true);
+                        await MosquesService.instance.addUserMosque(
+                          name: nameCtrl.text,
+                          address: addrCtrl.text,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('تم حفظ المسجد بنجاح بموقعك الحالي'),
+                            ),
+                          );
+                          _reload();
+                        }
+                      },
+                icon: const Icon(Icons.add_location_alt_rounded),
+                label: Text(saving ? 'جاري الحفظ...' : 'حفظ المسجد'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,6 +139,13 @@ class _MosquesScreenState extends State<MosquesScreen> {
             onPressed: _reload,
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppColors.emerald,
+        foregroundColor: Colors.white,
+        onPressed: _showAddMosqueSheet,
+        icon: const Icon(Icons.add_location_alt_rounded),
+        label: const Text('إضافة مسجد'),
       ),
       body: Column(
         children: [
@@ -85,7 +186,7 @@ class _MosquesScreenState extends State<MosquesScreen> {
                           ),
                           const SizedBox(height: 12),
                           const Text(
-                            'تعذر جلب المساجد القريبة حالياً. تأكد من الإنترنت وتفعيل الموقع ثم حاول مرة أخرى.',
+                            'تعذر جلب المساجد القريبة حالياً. تأكد من الإنترنت وتفعيل الموقع ثم حاول مرة أخرى، أو أضف مسجداً بنفسك من الزر بالأسفل.',
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 12),
@@ -103,21 +204,21 @@ class _MosquesScreenState extends State<MosquesScreen> {
                 final mosques = result.mosques;
 
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   children: [
                     if (result.isFallbackLocation)
-                      _BannerNotice(
+                      const _BannerNotice(
                         icon: Icons.location_off,
                         color: AppColors.gold,
                         text:
-                            'الموقع غير مفعّل — النتائج المعروضة لمنطقة القاهرة الافتراضية. فعّل GPS لنتائج حولك.',
+                            'الموقع غير مفعّل — النتائج لمنطقة افتراضية. فعّل GPS لنتائج حولك.',
                       ),
                     if (result.fromCache)
-                      _BannerNotice(
+                      const _BannerNotice(
                         icon: Icons.offline_pin_outlined,
                         color: AppColors.emeraldDark,
                         text:
-                            'تعذر الاتصال بالإنترنت — تم عرض آخر قائمة مساجد محفوظة على جهازك.',
+                            'تم عرض آخر قائمة مساجد محفوظة على جهازك مع المساجد التي أضفتها.',
                       ),
                     if (mosques.isEmpty)
                       const Padding(
@@ -147,7 +248,7 @@ class _MosquesScreenState extends State<MosquesScreen> {
                               ),
                               subtitle: Text(
                                 mosque.address == null || mosque.address!.isEmpty
-                                    ? 'مسافة هوائية تقريبية: ${mosque.formattedDistance}'
+                                    ? 'مسافة تقريبية: ${mosque.formattedDistance}'
                                     : '${mosque.address} • ${mosque.formattedDistance}',
                               ),
                               trailing: IconButton(
