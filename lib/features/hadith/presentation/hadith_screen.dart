@@ -199,7 +199,7 @@ class _HadithScreenState extends State<HadithScreen>
 ${s.summary}
 
 العبرة: ${s.lesson}
-المصدر: ${s.source}'''),,
+المصدر: ${s.source}'''),
                     ),
                   ],
                 ),
@@ -401,7 +401,7 @@ class _HadithCard extends StatelessWidget {
                   onPressed: () => Share.share('''${hadith.text}
 — ${hadith.narrator}
 ${hadith.source} (${hadith.grade})
-طبّق اليوم: ${hadith.actionTip}'''),,
+طبّق اليوم: ${hadith.actionTip}'''),
                 ),
               ],
             ),

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 // lib/features/community/presentation/free_find_friends_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -112,6 +113,8 @@ class _FreeFindFriendsScreenState extends State<FreeFindFriendsScreen> {
 
   Future<void> _startChat(UserSearchResult user) async {
     try {
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) return;
       final chatId = await CS.getOrCreateDM(user.uid, user.name);
       if (!mounted) return;
       await CC.push(
@@ -120,6 +123,7 @@ class _FreeFindFriendsScreenState extends State<FreeFindFriendsScreen> {
           chatId: chatId,
           otherUid: user.uid,
           otherName: user.name,
+          currentUser: currentUser,
         ),
       );
     } catch (e) {
