@@ -16,8 +16,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 class CS {
   CS._();
-  static final _db = FirebaseFirestore.instance;
-  static final _st = FirebaseStorage.instance;
+  static FirebaseFirestore get _db => FirebaseFirestore.instance;
+  static FirebaseStorage get _st => FirebaseStorage.instance;
   static User get me => FirebaseAuth.instance.currentUser!;
 
   // ═══════════════════════════════════════════

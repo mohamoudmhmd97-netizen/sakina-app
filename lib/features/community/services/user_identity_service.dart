@@ -10,7 +10,7 @@ class UserIdentityService {
   UserIdentityService._();
   static final UserIdentityService instance = UserIdentityService._();
 
-  static final FirebaseFirestore _db = FirebaseFirestore.instance;
+  static FirebaseFirestore get _db => FirebaseFirestore.instance;
   static final RegExp _handlePattern = RegExp(r'^[a-z0-9_]{3,20}$');
   static final RegExp _emailPattern =
       RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
