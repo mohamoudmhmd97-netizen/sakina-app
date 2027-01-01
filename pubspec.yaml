@@ -16,6 +16,7 @@ dependencies:
   firebase_auth: ^5.0.0
   cloud_firestore: ^5.0.0
   firebase_storage: ^12.4.10
+  firebase_remote_config: ^5.1.0
 
   # Ø§Ù„ØµÙˆØª
   just_audio: ^0.9.38
